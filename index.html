@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Question Game</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1a202c;
+        }
+        .container {
+            position: relative;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+        }
+        .movable-box {
+            transition: all 0.3s ease-in-out;
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center text-white p-4">
+    <div id="game-container" class="container flex flex-col items-center justify-center p-8 rounded-2xl">
+
+        <div id="question-box-container" class="movable-box p-8 bg-gray-800 rounded-2xl shadow-2xl space-y-8 max-w-lg w-full">
+            <div class="text-center p-6 bg-gray-700 rounded-xl shadow-inner w-full">
+                <h1 id="question-text" class="text-2xl sm:text-3xl font-bold mb-4">Are you having a good day?</h1>
+                <p id="message" class="text-sm text-gray-400"></p>
+            </div>
+            
+            <div id="button-container" class="flex justify-center space-x-4">
+                <button id="yes-btn" class="px-8 py-4 bg-green-500 hover:bg-green-600 active:bg-green-700 text-white font-bold rounded-full shadow-lg transition-all duration-200 transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-green-500 focus:ring-opacity-50">
+                    Yes
+                </button>
+                <button id="no-btn" class="px-8 py-4 bg-red-500 hover:bg-red-600 active:bg-red-700 text-white font-bold rounded-full shadow-lg transition-all duration-200 transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-red-500 focus:ring-opacity-50">
+                    No
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const noBtn = document.getElementById('no-btn');
+            const yesBtn = document.getElementById('yes-btn');
+            const questionBox = document.getElementById('question-box-container');
+            const questionText = document.getElementById('question-text');
+            const message = document.getElementById('message');
+            const buttonContainer = document.getElementById('button-container');
+
+            let attempts = 0;
+            const maxAttempts = 3;
+            let finalState = false;
+
+            // Function to generate a random position for the entire box
+            function moveBox() {
+                const container = document.getElementById('game-container');
+                const containerRect = container.getBoundingClientRect();
+                const boxRect = questionBox.getBoundingClientRect();
+
+                // Calculate max coordinates to keep the box within the container
+                const maxX = containerRect.width - boxRect.width - 20;
+                const maxY = containerRect.height - boxRect.height - 20;
+
+                const newX = Math.random() * maxX;
+                const newY = Math.random() * maxY;
+
+                // Update the box's position
+                questionBox.style.left = `${newX}px`;
+                questionBox.style.top = `${newY}px`;
+                questionBox.style.transform = 'translate(0, 0)';
+            }
+
+            noBtn.addEventListener('click', () => {
+                if (finalState) {
+                    // New logic for the "NO!!!!" button
+                    questionText.textContent = 'We don\'t want you here loser';
+                    message.textContent = '';
+                    buttonContainer.style.display = 'none'; // Hide all buttons
+                    
+                    // Hide the entire box after 3 seconds, as browser security prevents auto-closing
+                    setTimeout(() => {
+                        questionBox.style.display = 'none';
+                    }, 3000);
+                } else if (noBtn.textContent === 'Yes') {
+                    // This is the case when the "No" button has been converted to a "Yes" button
+                    questionText.textContent = 'Get out of here!';
+                    message.textContent = 'Why are you still here';
+                    finalState = true;
+                    // Change button texts for the final state
+                    yesBtn.textContent = 'OK!!!!';
+                    noBtn.textContent = 'NO!!!!';
+                    yesBtn.style.backgroundColor = '#22c55e';
+                    noBtn.style.backgroundColor = '#ef4444';
+                } else {
+                    // Regular 'No' button behavior
+                    attempts++;
+                    if (attempts < maxAttempts) {
+                        message.textContent = 'Try again';
+                        moveBox();
+                    } else {
+                        noBtn.textContent = 'Yes';
+                        noBtn.style.backgroundColor = '#22c55e';
+                        noBtn.style.pointerEvents = 'auto'; // Re-enable clicks
+                        message.textContent = 'Now believe you are having a good day';
+                    }
+                }
+            });
+
+            yesBtn.addEventListener('click', () => {
+                if (finalState) {
+                    // New logic for the "OK!!!!" button
+                    questionText.textContent = '(❁´◡`❁)'; // Teasing emoji
+                    message.textContent = 'Have a Nice Day';
+                    buttonContainer.style.display = 'none'; // Hide all buttons
+                    // The box will not disappear after 3 seconds here
+                } else {
+                    questionText.textContent = 'Why are you still here?';
+                    message.textContent = 'Get out of here already!!!';
+                    finalState = true;
+                    // Change button texts for the final state
+                    yesBtn.textContent = 'OK!!!!';
+                    noBtn.textContent = 'NO!!!!';
+                    yesBtn.style.backgroundColor = '#22c55e';
+                    noBtn.style.backgroundColor = '#ef4444';
+                }
+            });
+
+            // Initial position adjustment to center the box
+            moveBox();
+        });
+    </script>
+</body>
+</html>
